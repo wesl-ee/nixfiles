@@ -147,14 +147,14 @@
     enable = true;
     remotePlay.openFirewall = true; # Open ports in the firewall for Steam Remote Play
     dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
-  };
-
-programs.nix-ld.enable = true;
     # Steam has no settings toggle for this; the X button minimizes to the
     # taskbar by default instead of quitting.
     package = pkgs.steam.override {
       extraEnv = { STEAM_FRAME_FORCE_CLOSE = "1"; };
     };
+  };
+
+programs.nix-ld.enable = true;
 
     hardware.nvidia.open = true;
     # Enable sound.
@@ -259,7 +259,39 @@ programs.nix-ld.enable = true;
       fsType = "vfat";
     };
 
+  # No swap meant the kernel's only reclaim target was page cache -- including
+  # the mapped text of every running binary -- so exhaustion became an
+  # unkillable evict/refault livelock instead of an OOM kill (2026-08-27).
+  # zram gives reclaim somewhere to go and lets the OOM killer actually fire.
   swapDevices = [ ];
+  zramSwap = {
+    enable = true;
+    memoryPercent = 25;
+    priority = 100;
+  };
+
+  # The domain has an i6300esb + iTCO watchdog wired to action='poweroff' and
+  # nothing was petting it, hence 3.5h of hang. 30s of unresponsive PID 1 now
+  # resets the VM.
+  systemd.settings.Manager.RuntimeWatchdogSec = "30s";
+
+  # systemd-oomd was running but monitoring zero cgroups. Kill the worst
+  # offender in user.slice on sustained PSI rather than wedging the box.
+  systemd.oomd.enableUserSlices = true;
+
+  # Throttle user.slice ahead of global reclaim, so oomd has a cgroup to blame.
+  systemd.slices."user".sliceConfig.MemoryHigh = "48G";
+
+  boot.kernel.sysctl = {
+    # k3s sets this to 1 host-wide from its privileged k3d containers (vm.* is
+    # not namespaced), deferring every allocation failure to fault time. It
+    # re-clobbers this whenever a k3d cluster starts.
+    "vm.overcommit_memory" = 0;
+    # 8M default is not enough to fork a root shell to fix things.
+    "vm.admin_reserve_kbytes" = 262144;
+    # zram is cheap to swap to; lean on it.
+    "vm.swappiness" = 180;
+  };
 
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 
