@@ -1,11 +1,7 @@
-# Shared NixOS config for every host. Per-host config lives in ./hosts/<name>.nix.
+# Shared NixOS config for every desktop host. Per-host config lives in ./hosts/<name>.nix.
 { config, pkgs, ... }:
 {
-  users.users.wesl-ee = {
-    isNormalUser = true;
-    shell = pkgs.zsh;
-    extraGroups = [ "wheel" "video" "dialout" "uucp" ];
-  };
+  imports = [ ./base.nix ];
 
   # Redshift for automatic temperature adjustment
   location.provider = "geoclue2";
@@ -28,8 +24,6 @@
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   };
 
-  programs.zsh.enable = true;
-
   # xorg + Awesome WM
   services.xserver = {
     enable = true;
@@ -37,8 +31,6 @@
     windowManager.awesome.enable = true;
     libinput.enable = true;
   };
-
-  time.timeZone = "US/Eastern";
 
   environment.systemPackages = with pkgs; [
     neovim
@@ -153,9 +145,6 @@
     allowedUDPPorts = [ 51820 ];
   };
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
-  nix.settings.download-buffer-size = 524288000; # 500 MiB
-  nixpkgs.config.allowUnfree = true;
   # TODO: both marked insecure on nixos-25.11 as of this pin, pre-existing
   # issues surfaced only now because flakes actually eval this (channels
   # didn't). Revisit each:

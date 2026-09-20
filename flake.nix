@@ -12,11 +12,12 @@
 
   outputs = { self, nixpkgs, nix-darwin, home-manager, ... }@inputs:
   let
-    nixosHost = hostName: nixpkgs.lib.nixosSystem {
+    # profile: common.nix for desktops, base.nix for headless boxes
+    nixosHost = hostName: profile: nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       specialArgs = { inherit inputs; };
       modules = [
-        ./modules/system/common.nix
+        profile
         ./modules/system/cachix.nix
         ./hosts/${hostName}.nix
         home-manager.nixosModules.home-manager
@@ -29,10 +30,11 @@
     };
   in {
     nixosConfigurations = {
-      divinity = nixosHost "divinity";
-      wonder-pop = nixosHost "wonder-pop";
-      air2earth = nixosHost "air2earth";
-      wind-tempos = nixosHost "wind-tempos";
+      divinity = nixosHost "divinity" ./modules/system/common.nix;
+      wonder-pop = nixosHost "wonder-pop" ./modules/system/common.nix;
+      air2earth = nixosHost "air2earth" ./modules/system/common.nix;
+      wind-tempos = nixosHost "wind-tempos" ./modules/system/common.nix;
+      hollowheart = nixosHost "hollowheart" ./modules/system/base.nix;
     };
 
     darwinConfigurations.particle-arts = nix-darwin.lib.darwinSystem {
