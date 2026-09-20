@@ -5,6 +5,7 @@
     ../../modules/home/desktop.nix
     ../../modules/home/workstation.nix
     ../../modules/home/mail.nix
+    ../../modules/home/gaming.nix
   ];
 
   home.username = "wesl-ee";

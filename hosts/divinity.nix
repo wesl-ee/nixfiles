@@ -11,6 +11,19 @@
 
   # G600/G920 button remapping (piper GUI talks to this)
   services.ratbagd.enable = true;
+
+  # G920 wheel: oversteer ships the udev rules that open up the hid sysfs
+  # attrs (rotation range) to the logged-in user.
+  # platformio's udev rules cover the FC: STM32 DFU bootloader (0483:*,
+  # wildcarded) and the CDC-ACM virtual COM port (0483:5740) inav/betaflight
+  # configurator both need raw USB access to.
+  services.udev.packages = [ pkgs.oversteer pkgs.platformio-core.udev ];
+
+  # rpcs3 wants 2 GiB of locked memory for its SPU caches.
+  security.pam.loginLimits = [
+    { domain = "@users"; type = "-"; item = "memlock"; value = "2097152"; }
+  ];
+
   networking.interfaces.enp1s0.useDHCP = true;
   # networking.interfaces.enp15s3u3u2c2.useDHCP = false;
 
@@ -134,6 +147,11 @@
   };
 
 programs.nix-ld.enable = true;
+    # Steam has no settings toggle for this; the X button minimizes to the
+    # taskbar by default instead of quitting.
+    package = pkgs.steam.override {
+      extraEnv = { STEAM_FRAME_FORCE_CLOSE = "1"; };
+    };
 
     hardware.nvidia.open = true;
     # Enable sound.
