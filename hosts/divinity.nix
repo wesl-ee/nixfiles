@@ -79,6 +79,9 @@
 
     # DDCutil
     KERNEL=="i2c-[0-9]*", TAG+="uaccess"
+
+    # wine opens this read-write as the desktop user
+    KERNEL=="ntsync", MODE="0660", TAG+="uaccess"
   '';
 
   virtualisation.libvirtd = {
@@ -235,7 +238,10 @@ programs.nix-ld.enable = true;
 
   boot.initrd.availableKernelModules = [ "ahci" "virtio_pci" "xhci_pci" "sym53c8xx" "usbhid" "sr_mod" "virtio_blk" ];
   boot.initrd.kernelModules = [ ];
-  boot.kernelModules = [ "kvm-intel" "i2c_dev" ];
+  # ntsync: without it every wine sync object round-trips through the single
+  # wineserver process. Lightroom runs ~80 threads, so that one process pegs a
+  # core just arbitrating waits while the app is idle (2026-09-12).
+  boot.kernelModules = [ "kvm-intel" "i2c_dev" "ntsync" ];
   boot.extraModulePackages = [ ];
 
   # Steam stuff
