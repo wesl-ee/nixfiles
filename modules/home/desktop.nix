@@ -19,10 +19,27 @@
 
     pkgs.alacritty
     pkgs.brightnessctl
+    # Media
+    pkgs.yt-dlp
+    pkgs.ffmpeg
+
     pkgs.xdg-user-dirs
 
     # Used in neomutt config to determine if I can open in FF
     pkgs.runningx
+    # Upstream's zip ships a prebuilt node-gyp .node addon that dlopens
+    # libstdc++.so.6 with no rpath, and nixpkgs doesn't autoPatchelf the
+    # resources dir. No setuid chrome-sandbox on NixOS also makes the GPU
+    # process EACCES on /run/opengl-driver/lib/gbm/dri_gbm.so, so sandboxing
+    # is off too.
+    (pkgs.inav-configurator.overrideAttrs (old: {
+      postFixup = (old.postFixup or "") + ''
+        wrapProgram $out/bin/inav-configurator \
+          --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath [ pkgs.stdenv.cc.cc ]} \
+          --set ELECTRON_DISABLE_SANDBOX 1
+      '';
+    }))
+
   ];
 
   programs.chromium = {
