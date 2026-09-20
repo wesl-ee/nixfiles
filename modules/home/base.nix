@@ -44,6 +44,10 @@
     pkgs.ripgrep
     pkgs.jq
     pkgs.xclip
+    pkgs.unzip
+    pkgs.p7zip
+
+    pkgs.python3
 
     # Language servers
     pkgs.nodejs
