@@ -25,5 +25,13 @@
     sha256 = "1bglis5kifpg15xlrcdjmrqwqi355qnvm8grs38dqrr93cl7cgmx";
   };
 
+  # Chrome/GTK picker sidebar - NFS + steam mounts aren't auto-surfaced by GIO
+  xdg.configFile."gtk-3.0/bookmarks".text = ''
+    file:///mnt/my-cloud/img Cloud img
+    file:///mnt/my-cloud my-cloud
+    file:///mnt/public public
+    file:///mnt/steam steam
+  '';
+
   home.stateVersion = "22.05";
 }
