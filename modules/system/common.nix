@@ -30,6 +30,7 @@
     displayManager.defaultSession = "none+awesome";
     windowManager.awesome.enable = true;
     libinput.enable = true;
+    xkb.options = "compose:caps";
   };
 
   environment.systemPackages = with pkgs; [
