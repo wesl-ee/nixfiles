@@ -1,0 +1,50 @@
+BMW diagnostics - 1997 E36 318ti (M44)
+======================================
+
+Lives on wind-tempos (modules/home/bmw.nix). Everything runs under wine in
+~/.local/share/wine-bmw, built once by `bmw-setup` from the archives in ~/bmw:
+
+  BimmerGeeks Standard Tools.zip   EDIABAS, INPA, NCSExpert, Tool32
+  BMWScan140.rar                   PA Soft BMW Scanner 1.4.0 (portable exe)
+  BMW Scanner 1.4.0.zip            same, installer + Windows FTDI drivers
+
+Originals: /mnt/public/Cars/BMW/ on the NAS (Bentley manual is there too).
+
+
+TOOLS  (all in rofi drun)
+
+  inpa         read faults, live values, actuator tests. Start here.
+  tool32       run a single EDIABAS job against an SGBD by hand
+  ncsexpert    coding. Mostly irrelevant on a '97 car.
+  bmwscanner   PA Soft scanner, for the "BMW Compatible Scanner v1.3.6" cable
+
+
+CABLES
+
+  K+DCAN (FTDI)       EDIABAS/INPA/Tool32. Switch, or pins 7-8 bridge, must be
+                      in K-line mode for a pre-2007 car.
+  BMW Scanner v1.3.6  BMW Scanner 1.4.0 only. Licensed to the cable's FTDI chip.
+  20-pin -> OBD2      round 20-pin connector under the hood. Use this: the
+                      cabin OBD2 port on 96-98 E36 often has no K-line wired.
+  20-pin -> serial    needs a real RS-232 port, which this laptop lacks.
+
+Both FTDI cables show up as /dev/ttyUSB0 -> COM1 in the prefix. udev pins the
+FTDI latency timer to 1ms (BimmerGeeks step 8); check with
+  cat /sys/bus/usb-serial/devices/ttyUSB0/latency_timer
+
+
+KNOWN RISK
+
+BMW Scanner 1.4.0 talks to FTD2XX.DLL directly, not to a COM port, and wine
+cannot back that with the Windows kernel driver. Expect it to fail to find the
+cable. If wine can't do it, the fallback is a small Windows VM with the cable
+passed through over USB.
+
+
+OPEN: PROGRAMMATIC ACCESS
+
+Still needed: some way to reach the car from scripts or agents, not just the
+GUIs. Undecided; pick on site. INPA and Tool32 are GUI-only. Candidates:
+EDIABAS's own api32.dll (the API INPA sits on) driven under wine, or EdiabasLib
+(github.com/uholeschak/ediabaslib), which reads the same EDIABAS/ECU SGBDs
+natively on Linux.
