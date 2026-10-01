@@ -112,7 +112,9 @@
   fileSystems."/" = {
     device = "/dev/disk/by-label/nixos";
     fsType = "ext4";
-    options = [ "noatime" ];
+    # The 90s device timeout runs while the LUKS prompt waits, so a slow
+    # passphrase dropped boot into the emergency shell.
+    options = [ "noatime" "x-systemd.device-timeout=0" ];
   };
 
   fileSystems."/boot" = {
@@ -144,6 +146,9 @@
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 
   users.users.wesl-ee.extraGroups = [ "wpa_supplicant" ];
+  users.users.wesl-ee.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJUeDgV2tPJfvb50hlFDwHjhD/7LSu9DOGIG8dvQC23N wesl-ee@divinity"
+  ];
 
   # common.nix pins 22.05 for the old installs; this one is new.
   system.stateVersion = lib.mkForce "26.11";
