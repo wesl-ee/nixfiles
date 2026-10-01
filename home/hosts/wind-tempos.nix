@@ -1,26 +1,35 @@
 { config, lib, pkgs, ... }:
 let
-  # accelerometer -> panel rotation. Pen + finger are re-mapped after every
-  # turn (and once at start) so they keep tracking eDP-1 rather than the whole
-  # screen.
+  # Hinge, not accelerometer: /run/hinge-mode comes from the hinge-mode
+  # service in hosts/wind-tempos.nix. Tent (past 180, short of flat) flips the
+  # panel, tablet turns it portrait. Past 180 the keyboard faces away or down,
+  # so it and the touchpad are off. Pen + finger are re-mapped after every
+  # turn so they keep tracking eDP-1 rather than the whole screen.
   rotate = pkgs.writeShellScript "rotate" ''
-    export PATH=${lib.makeBinPath [ pkgs.xorg.xrandr pkgs.xorg.xinput pkgs.iio-sensor-proxy pkgs.gnugrep pkgs.gnused ]}
+    export PATH=${lib.makeBinPath [ pkgs.xorg.xrandr pkgs.xorg.xinput pkgs.inotify-tools pkgs.gnugrep pkgs.gnused pkgs.coreutils ]}
     remap() {
       xinput list --name-only | grep Wacom | while read -r dev; do
         xinput map-to-output "$dev" eDP-1
       done
     }
-    remap
-    monitor-sensor --accel | sed -un 's/.*orientation changed: //p' | while read -r o; do
-      case $o in
-        normal) r=normal ;;
-        bottom-up) r=inverted ;;
-        left-up) r=left ;;
-        right-up) r=right ;;
-        *) continue ;;
+    # xinput lists disabled devices with a "∼ " prefix
+    inputs() {
+      xinput list --name-only | sed 's/^∼ //' | grep -E 'AT Translated Set 2 keyboard|06CB:CDDD (Touchpad|Mouse)' | while read -r dev; do
+        xinput "$1" "$dev"
+      done
+    }
+    { echo; inotifywait -mq -e close_write /run/hinge-mode; } | while read -r _; do
+      m=$(cat /run/hinge-mode 2>/dev/null || echo laptop)
+      [ "$m" = "$last" ] && continue
+      case $m in
+        tent) r=inverted ;;
+        tablet) r=right ;;
+        *) r=normal ;;
       esac
       xrandr --output eDP-1 --rotate $r
       remap
+      inputs "$([ "$m" = laptop ] && echo enable || echo disable)"
+      last=$m
     done
   '';
 in
@@ -52,7 +61,7 @@ in
 
   systemd.user.services.rotate = {
     Unit = {
-      Description = "Auto-rotate eDP-1 from the accelerometer";
+      Description = "Rotate eDP-1 and toggle inputs by hinge mode";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
     };

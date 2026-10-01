@@ -78,8 +78,36 @@
     extraPackages = [ pkgs.intel-media-driver ];
   };
 
-  # accelerometer for auto-rotate (home/hosts/wind-tempos.nix)
-  hardware.sensor.iio.enable = true;
+  # The firmware never raises SW_TABLET_MODE (not even with intel_hid's
+  # enable_sw_tablet_mode), but the Intel hinge sensor reports the fold angle:
+  # ~100 open, 330-360 folded flat, wrapping to a few degrees past 360.
+  # /run/hinge-mode: laptop (<= 180), tent (past 180), tablet (folded flat).
+  # Tablet is only entered from >= 330, so closing the lid (also near 0)
+  # never counts; each edge has a margin so jitter there can't flap.
+  # Raw sysfs reads return 0; only the buffer streams, samples are three s16
+  # angles in 32-bit slots + a 64-bit timestamp.
+  systemd.services.hinge-mode = {
+    description = "Hinge angle -> /run/hinge-mode";
+    wantedBy = [ "multi-user.target" ];
+    path = [ pkgs.coreutils pkgs.gnugrep pkgs.gawk ];
+    serviceConfig.Restart = "always";
+    script = ''
+      d=$(dirname $(grep -lx hinge /sys/bus/iio/devices/iio:device*/name))
+      for f in $d/scan_elements/*_en; do echo 1 > $f; done
+      echo laptop > /run/hinge-mode
+      echo 1 > $d/buffer/enable
+      trap 'echo 0 > $d/buffer/enable' EXIT
+      stdbuf -oL od -An -td2 -w24 -v /dev/$(basename $d) | awk 'BEGIN { m = "laptop" } {
+        h = $1
+        n = m
+        if (m == "tablet") { if (h > 30 && h < 300) n = h >= 190 ? "tent" : "laptop" }
+        else if (h >= 330) n = "tablet"
+        else if (m == "laptop" && h >= 190) n = "tent"
+        else if (m == "tent" && h <= 170) n = "laptop"
+        if (n != m) { m = n; print m > "/run/hinge-mode"; close("/run/hinge-mode") }
+      }'
+    '';
+  };
 
   # K+DCAN / BMW scanner cables are FTDI; EDIABAS K-line timing wants the
   # latency timer at 1ms instead of 16.
