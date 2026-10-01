@@ -32,11 +32,15 @@ let
     7z x -y -o"$tmp" "$tmp/BimmerGeeks Standard Tools/BimmerGeeks Standard Tools.7z" > /dev/null
     bg="$tmp/BimmerGeeks Standard Tools"
 
-    wineboot -i
+    # no mono/gecko: their install prompt blocks a headless run, nothing here is .NET
+    WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i
     winetricks -q vb6run mfc42
     c="$WINEPREFIX/drive_c"
 
-    # St212 is Inno Setup: no tasks = no backup/restore, no icons
+    # St212 refuses anything but NT4/XP Pro.
+    # Inno Setup: no tasks = no backup/restore, no icons. It still asks to
+    # confirm skipping the backup in a box /SUPPRESSMSGBOXES misses: OK it.
+    winetricks -q winxp
     wine "$bg/St212.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS=""
     wineserver -w
 
