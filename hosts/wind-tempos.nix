@@ -25,7 +25,7 @@
   # NAS (10.0.30.0/24) and the cluster are only reachable through xen. Key is
   # generated on first start; the peer entry on xen is keyed to its pubkey.
   networking.wireguard.interfaces.wg0 = {
-    ips = [ ];
+    ips = [ "10.0.20.108/24" ];
     generatePrivateKeyFile = true;
     privateKeyFile = "/etc/wireguard-keys/wind-tempos-xen";
     peers = [{
