@@ -63,6 +63,12 @@ in
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
+  # awesome's themes/wind-tempos/theme-dark.lua tiles this, same as divinity
+  home.file."img/wp/bafkreif5hz3cqgzjm7onbuhzug5c2ltfitghdlvswfghwcppxi4ixdxuvu".source = builtins.fetchurl {
+    url = "https://web.hooya.wesl.ee/cid-content/bafkreif5hz3cqgzjm7onbuhzug5c2ltfitghdlvswfghwcppxi4ixdxuvu";
+    sha256 = "1bglis5kifpg15xlrcdjmrqwqi355qnvm8grs38dqrr93cl7cgmx";
+  };
+
   xresources.properties."Xft.dpi" = "166";
 
   home.stateVersion = "26.11";
