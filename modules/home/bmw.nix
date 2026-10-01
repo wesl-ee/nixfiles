@@ -56,7 +56,9 @@ let
       wine regsvr32 /s "C:\\windows\\system32\\$o"
     done
 
-    ln -sfn /dev/ttyUSB0 "$WINEPREFIX/dosdevices/com1"
+    # not a dosdevices symlink: mountmgr rebuilds those on every prefix start,
+    # ttyS0-3 -> COM1-4, which leaves EDIABAS spinning on a phantom ttyS0
+    wine reg add 'HKLM\Software\Wine\Ports' /v COM1 /d /dev/ttyUSB0 /f
 
     # portable exe, no installer needed
     mkdir -p "$c/BMWScanner"
@@ -70,7 +72,9 @@ let
     ${env}
     export WINEPATH='C:\EDIABAS\Bin'
     cd "$WINEPREFIX/drive_c/${dir}"
-    exec ${wine} ${exe} "$@"
+    # INPA's loader never paints as a bare X11 window under awesome; inside a
+    # wine virtual desktop it does. Same for the rest, for one consistent frame.
+    exec ${wine} explorer /desktop=${name},1280x800 ${exe} "$@"
   '';
 
   apps = {
