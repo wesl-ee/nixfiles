@@ -104,8 +104,11 @@
   services.screen-locker = {
     enable = true;
     xautolock.enable = true;
-    lockCmd = "\${pkgs.lightdm}/bin/dm-tool lock";
+    lockCmd = "${pkgs.lightdm}/bin/dm-tool lock";
   };
+  # dm-tool finds LightDM through these; xss-lock runs as a user service,
+  # which only sees what the session imports
+  xsession.importedVariables = [ "XDG_SEAT_PATH" "XDG_SESSION_PATH" ];
 
   services.picom = {
     enable = true;
