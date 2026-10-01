@@ -49,6 +49,9 @@
     options = [ "noauto" "x-systemd.idle-timeout=60" "x-systemd.mount-timeout=5s" ];
   };
 
+  # YubiKey holds the gpg/pass keys; scdaemon talks CCID to it directly
+  hardware.gpgSmartcards.enable = true;
+
   services.openssh.enable = true;
 
   environment.systemPackages = [ pkgs.iw pkgs.wireguard-tools ];
