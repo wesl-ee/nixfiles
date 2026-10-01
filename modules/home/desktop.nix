@@ -103,7 +103,10 @@
 
   services.screen-locker = {
     enable = true;
-    xautolock.enable = true;
+    # xautolock's own idle timer keeps running while the lock screen has the
+    # VT, so every unlock re-locked at once. X's screensaver timer resets on
+    # VT switch; xss-lock idles off that instead (xset s inactiveInterval).
+    xautolock.enable = false;
     lockCmd = "${pkgs.lightdm}/bin/dm-tool lock";
   };
   # dm-tool finds LightDM through these; xss-lock runs as a user service,
