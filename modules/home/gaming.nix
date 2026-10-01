@@ -83,14 +83,6 @@ let
     cd "$WINEPREFIX/drive_c/TeknoParrot"
     exec ${pkgs.wineWowPackages.stable}/bin/wine TeknoParrotUi.exe "$@"
   '';
-
-  # WoW's own prefix, installed off the windows guest same as Adobe.
-  wow = pkgs.writeShellScriptBin "wow" ''
-    export WINEPREFIX=${steam}/wine
-    export WINEARCH=win64
-    cd "$WINEPREFIX/drive_c/WoW"
-    exec ${pkgs.wineWowPackages.stable}/bin/wine Wow.exe "$@"
-  '';
 in
 {
   home.packages = [
@@ -102,7 +94,6 @@ in
     duckstation
     mame
     teknoparrot
-    wow
 
     # G920: rotation range, FFB gain, centring. Pairs with the udev rules
     # services.udev.packages pulls out of this same package.
@@ -155,11 +146,6 @@ in
       genericName = "Arcade loader under wine";
       exec = "${teknoparrot}/bin/teknoparrot";
       categories = [ "Game" "Emulator" ];
-    };
-    wow = {
-      name = "World of Warcraft";
-      exec = "${wow}/bin/wow";
-      categories = [ "Game" ];
     };
   };
 }

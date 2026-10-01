@@ -7,7 +7,10 @@
     ../../modules/home/mail.nix
     ../../modules/home/gaming.nix
     ../../modules/home/adobe.nix
+    ../../modules/home/wow.nix
   ];
+
+  wow.prefix = "/mnt/steam/wine";
 
   home.username = "wesl-ee";
   home.homeDirectory = "/home/wesl-ee";
