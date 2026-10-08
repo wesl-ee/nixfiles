@@ -2,6 +2,7 @@
 {
   imports = [
     ../../modules/home/base.nix
+    ../../modules/home/agents.nix
     ../../modules/home/desktop.nix
     ../../modules/home/workstation.nix
     ../../modules/home/mail.nix
