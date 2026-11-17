@@ -10,9 +10,15 @@
 # darktable rewrites darktablerc on every exit, so it can't be a store link:
 # activation sets these keys in place and leaves the rest of the file alone.
 # The library stays in ~/.config/darktable; SQLite and NFS don't mix.
+#
+# Exports carry their time zone: a private tag timezone|+09:00 on the image
+# becomes Exif OffsetTime*, and darktable-timezone.lua tags every import that
+# has none with US Eastern for its date. A key present but empty in
+# metadata_flags means no metadata at all, hence the explicit 2f (darktable's
+# default: exif, metadata, geo tags, tags, history).
 { config, lib, pkgs, ... }:
 let
-  rc = pkgs.writeText "darktablerc-seed" (lib.concatStrings (lib.mapAttrsToList (k: v: "${k}=${v}\n") {
+  rc = pkgs.writeText "darktablerc-seed" (lib.concatStrings (lib.mapAttrsToList (k: v: "${k}=${v}\n") ({
     "session/base_directory_pattern" = "/mnt/my-cloud/img/dcim/raw";
     "session/sub_directory_pattern" = "$(EXIF.YEAR)-$(EXIF.MONTH)";
     "session/filename_pattern" = "$(EXIF.YEAR)$(EXIF.MONTH)$(EXIF.DAY)-$(EXIF.HOUR)$(EXIF.MINUTE)$(EXIF.SECOND)-$(MAKER) $(MODEL)-$(LENS//\\//-).$(FILE.EXTENSION)";
@@ -24,7 +30,15 @@ let
     "plugins/lighttable/export/format_name" = "jpeg";
     "plugins/imageio/storage/disk/file_directory" = "/mnt/my-cloud/img/dcim/$(EXIF.YEAR)-$(EXIF.MONTH)/$(FILE.NAME)";
     "plugins/imageio/format/jpeg/quality" = "92";
-  }));
+    "plugins/lighttable/export/metadata_flags" = "2f";
+  } // lib.listToAttrs (lib.imap0 (i: k: lib.nameValuePair "plugins/lighttable/export/metadata_formula${toString i}"
+    "Exif.Photo.${k};$(CATEGORY0(timezone))") [ "OffsetTimeOriginal" "OffsetTimeDigitized" "OffsetTime" ]))));
+
+  zones = ''
+    insert or ignore into tags (name, flags) values
+      ('timezone|-05:00', 2), ('timezone|-04:00', 2), ('timezone|+09:00', 2);
+    update tags set flags = flags | 2 where name like 'timezone|%';
+  '';
 
   # The T2i has an AA filter: the built-in "sharpen demosaicing | AA filter"
   # copied as a user preset that applies itself to every raw (format 2).
@@ -43,6 +57,11 @@ in
 {
   home.packages = [ pkgs.darktable ];
 
+  xdg.configFile = {
+    "darktable/luarc" = { text = "require \"timezone\"\n"; force = true; };
+    "darktable/lua/timezone.lua" = { source = ./darktable-timezone.lua; force = true; };
+  };
+
   home.activation.darktable = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     dt=${config.xdg.configHome}/darktable
     run mkdir -p "$dt"
@@ -54,7 +73,7 @@ in
     run mv "$dt/darktablerc.new" "$dt/darktablerc"
     # the built-ins exist once darktable has run; until then this waits a switch
     if [ -f "$dt/data.db" ]; then
-      run ${pkgs.sqlite}/bin/sqlite3 "$dt/data.db" ${lib.escapeShellArg sharpen}
+      run ${pkgs.sqlite}/bin/sqlite3 "$dt/data.db" ${lib.escapeShellArg (sharpen + zones)}
     fi
   '';
 }
