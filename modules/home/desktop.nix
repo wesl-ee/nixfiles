@@ -420,4 +420,7 @@ blinking = "On"
       };
     };
   };
+
+  # Super+` opens quick phrase; type a name (shobon, kita...) and pick
+  xdg.dataFile."fcitx5/data/quickphrase.d/kaomoji.mb".source = ./kaomoji.mb;
 }
