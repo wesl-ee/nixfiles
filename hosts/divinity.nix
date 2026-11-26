@@ -118,8 +118,6 @@
     '';
     deviceSection = ''
       Option "UseEdidDpi" "FALSE"
-      # wonky cable
-      Option "ConnectedMonitor" "DFP-2, DFP-3"
     '';
     xrandrHeads = [
       "DP-2" {
