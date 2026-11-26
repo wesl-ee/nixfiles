@@ -45,10 +45,12 @@
     lighthouse = pkgs.writeShellScript "lighthouse" ''
       case $1 in on) op=12000000 ;; off) op=12020001 ;; *) exit 2 ;; esac
       for s in AC:37:43:85:B5:48=21934c03 40:4E:36:B8:59:E2=92ffee65; do
-        for _ in 1 2 3; do
+        for _ in 1 2 3 4 5; do
           ${pkgs.bluez}/bin/gatttool -b ''${s%=*} -t public --char-write-req \
-            -a 0x0035 -n $op''${s#*=}000000000000000000000000 && break
-        done || rc=1
+            -a 0x0035 -n $op''${s#*=}000000000000000000000000 && continue 2
+          sleep 2
+        done
+        rc=1
       done
       exit ''${rc:-0}
     '';

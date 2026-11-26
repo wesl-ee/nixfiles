@@ -154,6 +154,10 @@
     };
   };
 
+  # SteamVR's compositor wants CAP_SYS_NICE; file caps are inert inside the
+  # steam bwrap, so it falls back to asking rtkit for its realtime threads
+  security.rtkit.enable = true;
+
 programs.nix-ld.enable = true;
 
     hardware.nvidia.open = true;
