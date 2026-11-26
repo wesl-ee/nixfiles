@@ -46,6 +46,7 @@
     pkgs.xclip
     pkgs.unzip
     pkgs.p7zip
+    pkgs.inotify-tools
 
     pkgs.python3
 
