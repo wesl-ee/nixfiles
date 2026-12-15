@@ -7,7 +7,6 @@
     ../../modules/home/workstation.nix
     ../../modules/home/mail.nix
     ../../modules/home/gaming.nix
-    ../../modules/home/adobe.nix
     ../../modules/home/darktable.nix
     ../../modules/home/wow.nix
   ];

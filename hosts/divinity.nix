@@ -241,7 +241,7 @@ programs.nix-ld.enable = true;
   boot.initrd.availableKernelModules = [ "ahci" "virtio_pci" "xhci_pci" "sym53c8xx" "usbhid" "sr_mod" "virtio_blk" ];
   boot.initrd.kernelModules = [ ];
   # ntsync: without it every wine sync object round-trips through the single
-  # wineserver process. Lightroom runs ~80 threads, so that one process pegs a
+  # wineserver process. A busy app runs ~80 threads, so that one process pegs a
   # core just arbitrating waits while the app is idle (2026-09-12).
   boot.kernelModules = [ "kvm-intel" "i2c_dev" "ntsync" ];
   boot.extraModulePackages = [ ];
